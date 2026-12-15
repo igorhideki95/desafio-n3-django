@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block titulo %}Início - Chamados TI{% endblock %}
+{% block conteudo %}
+<section class="hero">
+    {% include "headset.svg" %}
+    <div>
+        <p><i class="bi bi-calendar3"></i> <time>{% now "l, j \d\e F" %}</time></p>
+        <h1>{% if user.is_superuser %}Painel de chamados{% elif atendente %}Atendimento técnico{% else %}Meus chamados{% endif %}</h1>
+        <a href="{% url 'chamado_criar' %}" class="btn btn-light"><i class="bi bi-plus-lg"></i> Abrir chamado</a>
+        {% if fila %}
+            <a class="queue-link" href="{% url 'chamado_lista' %}?status=aberto&amp;tecnico=sem">
+                {{ fila }} sem responsável <i class="bi bi-arrow-right"></i>
+            </a>
+        {% endif %}
+    </div>
+</section>
+<section class="metrics" aria-label="Resumo por status">
+    <a href="{% url 'chamado_lista' %}" class="metric total"><i class="bi bi-layers"></i><div><strong>{{ total }}</strong> Total</div></a>
+    <a href="{% url 'chamado_lista' %}?status=aberto" class="metric aberto"><i class="bi bi-inbox"></i><div><strong>{{ abertos }}</strong> Abertos</div></a>
+    <a href="{% url 'chamado_lista' %}?status=andamento" class="metric andamento"><i class="bi bi-clock-history"></i><div><strong>{{ andamento }}</strong> Em andamento</div></a>
+    <a href="{% url 'chamado_lista' %}?status=fechado" class="metric fechado"><i class="bi bi-check2-circle"></i><div><strong>{{ fechados }}</strong> Fechados</div></a>
+</section>
+<section class="recent">
+    <header>
+        <h2>Últimos chamados</h2>
+        <a href="{% url 'chamado_lista' %}">Ver todos <i class="bi bi-arrow-right"></i></a>
+    </header>
+    {% for chamado in ultimos %}
+        <a class="ticket" href="{% url 'chamado_detalhe' chamado.pk %}">
+            <span class="id-ticket">#{{ chamado.pk }}</span>
+            <strong>{{ chamado.titulo }}</strong>
+            <span class="person"><i class="bi bi-person"></i> {{ chamado.solicitante }}</span>
+            <span class="priority {{ chamado.prioridade }}"><i class="bi bi-flag-fill"></i> {{ chamado.get_prioridade_display }}</span>
+            {% include "chamados/status.html" %}
+            <i class="bi bi-chevron-right"></i>
+        </a>
+    {% empty %}
+        <p class="text-center p-4">Nenhum chamado ainda.</p>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+[flake8]
+exclude = venv, migrations, __pycache__
+# settings.py foi gerado pelo Django e tem linhas longas de comentário/validadores
+per-file-ignores = setup/settings.py:E501

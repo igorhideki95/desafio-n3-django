@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ titulo_pagina }} - Chamados TI{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header"><h4 class="mb-0">{{ titulo_pagina }}</h4></div>
+            <div class="card-body">
+                <!-- Mesmo template usado para cadastrar e editar -->
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if not user.is_superuser %}
+                        <p>Solicitante <strong>{{ user.get_full_name|default:user.username }}</strong></p>
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    {% for campo in form %}
+                        <div class="mb-3">
+                            {% if campo.field.widget.input_type == 'checkbox' %}
+                                <div class="form-check">
+                                    {{ campo }}
+                                    <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                                </div>
+                            {% else %}
+                                <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                                {{ campo }}
+                            {% endif %}
+                            {% if campo.help_text %}<small class="text-muted">{{ campo.help_text }}</small>{% endif %}
+                            {% for erro in campo.errors %}
+                                <div class="text-danger small">{{ erro }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <a href="{% url voltar %}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

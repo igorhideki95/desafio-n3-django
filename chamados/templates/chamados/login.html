@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titulo %}Acesso · Chamados TI{% endblock %}
+{% block conteudo %}
+<section class="card mx-auto login">
+    <div class="card-body">
+        <h1>{% if cadastro %}Criar conta{% else %}Entrar{% endif %}</h1>
+        <p>{% if cadastro %}Seu perfil será de solicitante.{% else %}Use sua conta para acompanhar os chamados.{% endif %}</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for campo in form %}
+                {{ campo.label_tag }} {{ campo }} {{ campo.errors }}
+                {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+            {% endfor %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button class="btn btn-primary w-100 my-3">{% if cadastro %}Criar conta{% else %}Entrar{% endif %}</button>
+        </form>
+        {% if cadastro %}<a href="{% url 'login' %}">Já tenho conta</a>
+        {% else %}<a href="{% url 'cadastro' %}">Cadastrar como solicitante</a>{% endif %}
+    </div>
+</section>
+{% endblock %}

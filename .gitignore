@@ -1,0 +1,26 @@
+# Ambiente virtual
+venv/
+.venv/
+
+# Banco de dados local
+db.sqlite3
+
+# Variáveis de ambiente / senhas
+.env
+
+# Arquivos gerados pelo Python
+__pycache__/
+*.pyc
+
+# Editores
+.vscode/
+.idea/
+
+# Arquivos locais
+~$*
+backup/
+ENTREGA.md
+apresentacao/
+*.exe
+*.docx
+*.pptx

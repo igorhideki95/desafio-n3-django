@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ chamado }} - Chamados TI{% endblock %}
+{% block conteudo %}
+<div class="row g-3">
+    <div class="col-lg-6">
+        <article class="card">
+            <header class="card-header justify-content-between">
+                <h4 class="mb-0">{{ chamado }}</h4>
+                {% include "chamados/status.html" %}
+            </header>
+            <div class="card-body">
+                <dl class="actors">
+                    <div><dt><i class="bi bi-person"></i> Solicitante</dt><dd>{{ chamado.solicitante }}</dd></div>
+                    <div><dt><i class="bi bi-headset"></i> Técnico responsável</dt><dd>{{ chamado.tecnico|default:"Não atribuído" }}</dd></div>
+                </dl>
+                <p><strong>Criado por:</strong> {% if chamado.criado_por %}@{{ chamado.criado_por.username }}{% else %}Conta não registrada{% endif %}</p>
+                <p><strong>Prioridade:</strong> <span class="priority {{ chamado.prioridade }}">{{ chamado.get_prioridade_display }}</span></p>
+                <strong>Descrição</strong>
+                {{ chamado.descricao|linebreaks }}
+                <small class="text-secondary">Aberto em {{ chamado.data_abertura|date:"d/m/Y H:i" }}<br>Atualizado em {{ chamado.data_atualizacao|date:"d/m/Y H:i" }}</small>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'chamado_lista' %}" class="btn btn-secondary">Voltar</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'chamado_editar' chamado.pk %}" class="btn btn-primary">Editar</a>
+                    <a href="{% url 'chamado_excluir' chamado.pk %}" class="btn btn-danger">Excluir</a>
+                {% elif atendente and not chamado.tecnico_id and chamado.status == 'aberto' %}
+                    <form method="post" action="{% url 'assumir' chamado.pk %}">
+                        {% csrf_token %}<button class="btn btn-primary">Assumir chamado</button>
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    </div>
+    <div class="col-lg-6">
+        <section class="card">
+            <header class="card-header"><h2>Histórico do atendimento</h2></header>
+            <div class="card-body">
+                {% if pode_anotar %}
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <label class="form-label" for="id_texto">{% if responsavel %}Anotação ou solução{% else %}Adicionar informação{% endif %}</label>
+                        {{ form.texto }}{{ form.texto.errors }}
+                        <small class="text-secondary d-block mb-3">Visível para o solicitante e a equipe de atendimento.</small>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary">Adicionar anotação</button>
+                            {% if responsavel %}
+                                <button class="btn btn-success" formaction="{% url 'concluir' chamado.pk %}">Registrar solução e fechar</button>
+                            {% endif %}
+                        </div>
+                    </form>
+                {% endif %}
+                <ol class="history">
+                    {% for item in registros %}
+                        <li>
+                            <small>{{ item.criado_em|date:"d/m/Y H:i" }} · @{{ item.autor.username }}</small>
+                            <div>{{ item.texto|linebreaksbr }}</div>
+                        </li>
+                    {% endfor %}
+                    <li><small>{{ chamado.data_abertura|date:"d/m/Y H:i" }}</small><div>Chamado aberto</div></li>
+                </ol>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

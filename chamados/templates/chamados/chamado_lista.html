@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Chamados - Chamados TI{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Chamados</h1>
+    <a href="{% url 'chamado_criar' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Abrir chamado</a>
+</div>
+
+<!-- Filtro (GET não precisa de csrf_token, só formulários POST) -->
+<form method="get" class="row g-2 mb-3">
+    <div class="col-lg-3">
+        <input type="text" aria-label="Buscar por número, título ou solicitante" name="busca" value="{{ busca }}" class="form-control" placeholder="Nº, título ou solicitante">
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <select aria-label="Status" name="status" class="form-select">
+            <option value="">Todos os status</option>
+            {% for valor, nome in status_opcoes %}
+                <option value="{{ valor }}" {% if valor == status_atual %}selected{% endif %}>{{ nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <select class="form-select" name="prioridade" aria-label="Prioridade">
+            <option value="">Prioridade</option>
+            {% for valor, nome in prioridade_opcoes %}
+                <option value="{{ valor }}" {% if valor == prioridade_atual %}selected{% endif %}>{{ nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-sm-8 col-lg-3">
+        <select class="form-select" name="tecnico" aria-label="Técnico">
+            <option value="">Todos os técnicos</option>
+            <option value="sem" {% if tecnico_atual == 'sem' %}selected{% endif %}>Sem responsável</option>
+            {% for tecnico in tecnicos %}
+                <option value="{{ tecnico.pk }}" {% if tecnico.pk|stringformat:"s" == tecnico_atual %}selected{% endif %}>{{ tecnico }}{% if not tecnico.ativo %} (inativo){% endif %}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-2 d-grid">
+        <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+    </div>
+</form>
+
+{% if busca or prioridade_atual or status_atual or tecnico_atual %}
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+        <strong>{{ chamados|length }} chamado{{ chamados|length|pluralize:"s" }}</strong>
+        {% if tecnico_atual == 'sem' %}
+            <span class="text-secondary">Ordem de prioridade, com os mais antigos primeiro em caso de empate.</span>
+        {% endif %}
+        <a class="ms-auto" href="{% url 'chamado_lista' %}">Limpar filtros</a>
+    </div>
+{% endif %}
+<div class="table-responsive">
+    <table class="table table-hover bg-white align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Título</th>
+                <th>Solicitante</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Técnico</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chamado in chamados %}
+                <tr>
+                    <td>{{ chamado.pk }}</td>
+                    <td><a href="{% url 'chamado_detalhe' chamado.pk %}">{{ chamado.titulo }}</a></td>
+                    <td>{{ chamado.solicitante }}</td>
+                    <td>
+                        <span class="priority {{ chamado.prioridade }}"><i class="bi bi-flag-fill"></i> {{ chamado.get_prioridade_display }}</span>
+                    </td>
+                    <td>{% include "chamados/status.html" %}</td>
+                    <td>{{ chamado.tecnico.nome|default:"-" }}</td>
+                    <td class="text-end">
+                        {% if user.is_superuser %}
+                        <a aria-label="Editar {{ chamado }}" href="{% url 'chamado_editar' chamado.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <a aria-label="Excluir {{ chamado }}" href="{% url 'chamado_excluir' chamado.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                        {% else %}
+                            <a href="{% url 'chamado_detalhe' chamado.pk %}">Detalhes</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted">Nenhum chamado encontrado.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
